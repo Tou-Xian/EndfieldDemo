@@ -9,41 +9,26 @@ namespace Endfield.GridBuilding
     [Serializable]
     public class SurfaceGridSettings
     {
-        [SerializeField, Min(0.01f)]
-        private float cellSize = 1f;
-        
-        [SerializeField, Min(1)]
-        private int cellCountU = 1;
-        
-        [SerializeField, Min(1)]
-        private int cellCountV = 1;
-        
-        [SerializeField, Min(0f)]
-        private float maximumHeightRange = 0.5f;
-        
-        [SerializeField, Range(0f, 90f)]
-        private float maximumSlopeAngle = 30f;
+        [SerializeField, Min(0.01f)] private float cellSize = 1f;
+        [SerializeField, Min(1)] private int chunkSize = 32;
+        [SerializeField, Min(0f)] private float maximumHeightRange = 0.5f;
+        [SerializeField, Range(0f, 90f)] private float maximumSlopeAngle = 30f;
 
         public float CellSize => cellSize;
-        public int CellCountU => cellCountU;
-        public int CellCountV => cellCountV;
+        public int ChunkSize => chunkSize;
         public float MaximumHeightRange => maximumHeightRange;
         public float MaximumSlopeAngle => maximumSlopeAngle;
         
-        public float GridSizeU => cellSize * cellCountU;
-        public float GridSizeV => cellSize *  cellCountV;
-        public int CellCount => cellCountU * cellCountV;
 
         public SurfaceGridSettings()
         {
             
         }
         
-        public SurfaceGridSettings(float cellSize, int cellCountU, int cellCountV, float maximumHeightRange, float maximumSlopeAngle)
+        public SurfaceGridSettings(float cellSize, int chunkSize, float maximumHeightRange, float maximumSlopeAngle)
         {
             this.cellSize = Mathf.Max(0.01f, cellSize);
-            this.cellCountU = Mathf.Max(1, cellCountU);
-            this.cellCountV = Mathf.Max(1, cellCountV);
+            this.chunkSize = Mathf.Max(1, chunkSize);
             this.maximumHeightRange = Mathf.Max(0f, maximumHeightRange);
             this.maximumSlopeAngle = Mathf.Clamp(maximumSlopeAngle, 0f, 90f);
         }
@@ -51,8 +36,7 @@ namespace Endfield.GridBuilding
         public bool IsValid()
         {
             return cellSize > 0f &&
-                   cellCountU > 0 &&
-                   cellCountV > 0 &&
+                   chunkSize > 0 &&
                    maximumHeightRange >= 0f &&
                    maximumSlopeAngle >= 0f &&
                    maximumSlopeAngle <= 90f;

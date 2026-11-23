@@ -12,33 +12,58 @@ namespace Endfield.GridBuilding
             this.sampler = sampler ?? throw new ArgumentNullException(nameof(sampler));
         }
 
-        public SurfaceGrid Generate(Vector3 origin, Vector3 axisU, Vector3 axisV, SurfaceGridSettings settings)
+        /// <summary>
+        /// 将 Patch 网格数据写入已有 Domain 网格数据
+        /// </summary>
+        /// <param name="targetGrid"></param>
+        /// <param name="coordinateBounds"></param>
+        /// <returns></returns>
+        /// <exception cref="ArgumentNullException"></exception>
+        /// <exception cref="ArgumentException"></exception>
+        public int GenerateInto(SurfaceGrid targetGrid, GridCoordinateBounds coordinateBounds, int ownerID, int priority)
         {
-            if (settings == null)
+            if (targetGrid == null)
             {
-                throw new ArgumentNullException(nameof(settings));
-            }
-
-            if (!settings.IsValid())
-            {
-                throw new ArgumentException("Surface grid settings are invalid.", nameof(settings));
-            }
-
-            SurfaceGrid surfaceGrid = new SurfaceGrid(origin, axisU, axisV, settings);
-
-            for (int y = 0; y < settings.CellCountV; y++)
-            {
-                for (int x = 0; x < settings.CellCountU; x++)
-                {
-                    GridCoordinate coordinate = new GridCoordinate(x, y);
-                    
-                    SurfaceCell cell = GenerateCell(surfaceGrid, coordinate);
-                    
-                    surfaceGrid.SetCell(coordinate, cell);
-                }
+                throw new ArgumentNullException(nameof(targetGrid));
             }
             
-            return surfaceGrid;
+            if (!coordinateBounds.IsValid)
+            {
+                throw new ArgumentException("Coordinate bounds are invalid.", nameof(coordinateBounds));
+            }
+            
+            if (ownerID == 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(ownerID));
+            }
+
+            if (!targetGrid.Bounds.Contains(coordinateBounds))
+            {
+                throw new ArgumentException("Patch bounds are outside the target grid bounds.", nameof(coordinateBounds));
+            }
+            
+            int acceptedCount = 0;
+            GridCoordinate maximumExclusive = coordinateBounds.MaximumExclusive;
+
+            for (int y = coordinateBounds.minimum.y; y < maximumExclusive.y; y++)
+            {
+                for (int x = coordinateBounds.minimum.x; x < maximumExclusive.x; x++)
+                {
+                    GridCoordinate coordinate = new GridCoordinate(x, y);
+
+                    SurfaceCell cell = GenerateCell(targetGrid, coordinate);
+
+                    SurfaceGridWriteResult result =
+                        targetGrid.TryWriteCell(coordinate, cell, ownerID, priority);
+
+                    if (result == SurfaceGridWriteResult.Written || result == SurfaceGridWriteResult.Updated || result == SurfaceGridWriteResult.Replaced)
+                    {
+                        acceptedCount++;
+                    }
+                }
+            }
+
+            return acceptedCount;
         }
 
         public SurfaceCell GenerateCell(SurfaceGrid surfaceGrid, GridCoordinate coordinate)

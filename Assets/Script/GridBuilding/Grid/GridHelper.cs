@@ -51,7 +51,7 @@ namespace Endfield.GridBuilding
         {
             ValidateCoordinates(grid, coordinate);
 
-            if (localU < 0f || localV > 1f)
+            if (localU < 0f || localU > 1f)
             {
                 throw new ArgumentOutOfRangeException(nameof(localU), "Local U must be between 0 and 1.");
             }

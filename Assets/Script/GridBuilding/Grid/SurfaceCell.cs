@@ -24,16 +24,22 @@ namespace Endfield.GridBuilding
         public float maxHeight;
         public float minHeight;
         
+        /// <summary>
+        /// 表面是否可用
+        /// </summary>
         public bool surfaceValid;
+        /// <summary>
+        /// 是否可建造
+        /// </summary>
         public bool buildable;
 
         public float HeightRange => maxHeight - minHeight;
         
-        public SurfaceCell(GridCoordinate gridCoordinate, SurfaceSample minUMinV, SurfaceSample maxUMaxV, SurfaceSample minUMaxV, SurfaceSample maxUMinV,
+        public SurfaceCell(GridCoordinate gridCoordinate, SurfaceSample minUMinV, SurfaceSample maxUMinV, SurfaceSample maxUMaxV, SurfaceSample minUMaxV,
             SurfaceSample center, float maximumHeightRange, float maximumSlopeAngle) : this()
         {
             this.gridCoordinate = gridCoordinate;
-            maxU_MinV = minUMinV;
+            minU_MinV = minUMinV;
             maxU_MaxV = maxUMaxV;
             minU_MaxV = minUMaxV;
             maxU_MinV = maxUMinV;
